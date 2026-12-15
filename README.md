@@ -2,6 +2,8 @@
 
 An interactive, fill-in-the-blank HTML template repository for crafting a complete **Video Game Design Document (GDD)** ready to paste straight into an AI model (Google Gemini, OpenAI, Claude, or coding agents) to design or prototype your game.
 
+**Live App:** [https://itoleck.github.io/gamedev-designdoc-template/](https://itoleck.github.io/gamedev-designdoc-template/)
+
 ## Features
 
 - **Start Simple & Fill-in-the-Blank Pitch**: Enter a game name — or hit **Randomize** powered by **Google Gemini**, **OpenAI**, **Anthropic Claude**, or the **Built-in Offline Randomizer** — and fill in the inline elevator pitch.
@@ -18,7 +20,7 @@ An interactive, fill-in-the-blank HTML template repository for crafting a comple
 
 No build step or dependencies required:
 
-1. Open `index.html` directly in any modern browser (or serve the folder with any local static server).
+1. Launch the hosted version at [https://itoleck.github.io/gamedev-designdoc-template/](https://itoleck.github.io/gamedev-designdoc-template/), or open `index.html` directly in any modern browser.
 2. *(Optional)* Click **AI: Offline** in the top bar to connect your **Google Gemini**, **OpenAI**, or **Anthropic Claude** API key. Keys are stored only in your browser's `localStorage` and sent directly to the provider's official API.
 3. Fill out the sections (or pick an example from **Load Example...** or click **🎲 Randomize All**).
 4. Click **Copy Markdown Prompt** or **⬇️ .md** to export your Game Design Document.
