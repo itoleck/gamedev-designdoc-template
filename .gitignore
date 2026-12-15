@@ -1,0 +1,13 @@
+# OS & Editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+.vscode/
+.idea/
+
+# Local secrets / env files (API keys are stored only in browser localStorage)
+.env
+.env.local
+*.key

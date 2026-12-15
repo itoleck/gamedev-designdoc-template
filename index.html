@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GDD Forge — Video Game Design Document &amp; AI Prompt Builder</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Top Sticky Header -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="brand">
+        <span class="brand-logo" aria-hidden="true">🎮</span>
+        <div>
+          <h1>GDD Forge</h1>
+          <p class="brand-sub">Interactive Game Design Document &amp; AI Prompt Builder</p>
+        </div>
+      </div>
+      <div class="progress-pill" id="completionBadge" title="Sections completed">
+        <span class="progress-dot"></span>
+        <span id="completionText">0 / 8 sections</span>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <button type="button" class="btn btn-ai" id="openAiModalBtn" title="Configure Google Gemini, OpenAI, or Claude API keys">
+        <span class="ai-status-dot" id="aiStatusDot"></span>
+        <span id="aiStatusLabel">AI: Offline</span>
+      </button>
+
+      <div class="preset-dropdown">
+        <select id="presetSelect" aria-label="Load an example preset">
+          <option value="">✨ Load Example...</option>
+          <option value="neon-courier">Neon Courier 2099 (16-Bit Roguelite)</option>
+          <option value="moss-ember">Moss &amp; Ember (Voxel Cozy Sim)</option>
+          <option value="signal-deep">Signal in the Deep (ASCII Mystery)</option>
+        </select>
+      </div>
+
+      <button type="button" class="btn btn-accent" id="randomizeAllBtn" title="Randomize the entire game concept">
+        🎲 Randomize All
+      </button>
+
+      <button type="button" class="btn btn-ghost" id="importJsonBtn" title="Import a saved GDD JSON file">Import</button>
+      <input type="file" id="importJsonInput" accept=".json,application/json" hidden />
+
+      <button type="button" class="btn btn-ghost" id="resetBtn" title="Clear all fields">Reset</button>
+
+      <button type="button" class="btn btn-primary mobile-preview-toggle" id="mobilePreviewToggle">
+        📄 Preview MD
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <div class="workspace">
+    <!-- LEFT: Interactive Pitch & Visual Builder -->
+    <main class="builder-column" id="builderColumn">
+      <!-- Quick Section Jump Nav -->
+      <nav class="section-nav" aria-label="Design Document Sections">
+        <a href="#sec-identity" class="nav-pill active">1. Pitch</a>
+        <a href="#sec-dimension" class="nav-pill">2. Dimension</a>
+        <a href="#sec-graphics" class="nav-pill">3. Graphics</a>
+        <a href="#sec-style" class="nav-pill">4. Style &amp; Palette</a>
+        <a href="#sec-loop" class="nav-pill">5. Game Loop</a>
+        <a href="#sec-inputs" class="nav-pill">6. Inputs</a>
+        <a href="#sec-scope" class="nav-pill">7. Scope &amp; Audio</a>
+        <a href="#sec-references" class="nav-pill">8. References</a>
+      </nav>
+
+      <!-- SECTION 1: Start Simple — Name & Fill-in-the-Blank Pitch -->
+      <section class="card section-card" id="sec-identity">
+        <div class="section-header">
+          <div>
+            <span class="step-tag">Step 1 · Start Simple</span>
+            <h2>Game Name &amp; Fill-in-the-Blank Pitch</h2>
+            <p class="section-desc">Start with a title — or hit Randomize with Google Gemini, OpenAI, Claude, or the built-in generator — then fill in the blanks below.</p>
+          </div>
+          <div class="provider-quick-switch" title="Choose who powers the Randomize buttons">
+            <label for="quickProviderSelect">Helper:</label>
+            <select id="quickProviderSelect" aria-label="Select AI Randomize Helper">
+              <option value="offline">Built-in</option>
+              <option value="google">Google Gemini</option>
+              <option value="openai">OpenAI</option>
+              <option value="claude">Claude</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="hero-name-row">
+          <div class="field-grow">
+            <label for="gameName" class="field-label">Game Name</label>
+            <input type="text" id="gameName" class="input-hero" placeholder="e.g., Starlight Courier, Dungeon Bakery, Echoes of Rust..." autocomplete="off" />
+          </div>
+          <button type="button" class="btn btn-accent btn-lg" id="randomizeNameBtn">
+            <span class="btn-spinner" hidden></span>
+            🎲 Randomize Name
+          </button>
+        </div>
+
+        <!-- Fill-in-the-Blank Elevator Pitch Card -->
+        <div class="pitch-box">
+          <div class="pitch-header">
+            <span class="pitch-badge">📝 Fill-in-the-Blank Elevator Pitch</span>
+            <button type="button" class="btn btn-sm btn-secondary" id="randomizePitchBtn">
+              <span class="btn-spinner" hidden></span>
+              ✨ Randomize Pitch
+            </button>
+          </div>
+
+          <div class="pitch-prose">
+            <strong class="pitch-title-echo" id="pitchTitleEcho">Your Game</strong>
+            is a
+            <span class="ml-inline">
+              <select id="mlDimension" class="ml-select" aria-label="Dimension"></select>
+            </span>
+            <div class="ml-inline ml-multiselect" id="genreDropdownWrap">
+              <button type="button" id="mlGenreBtn" class="ml-select ml-select-btn" aria-haspopup="listbox" aria-expanded="false" aria-label="Game Genres (multi-select)">
+                <span id="mlGenreLabel">Action-Adventure</span>
+                <span class="ml-caret" aria-hidden="true">▾</span>
+              </button>
+              <div class="ml-popover" id="mlGenrePopover" role="listbox" aria-multiselectable="true" hidden>
+                <div class="ml-popover-header">
+                  <span>Pick 1 or more genres</span>
+                  <span class="ml-popover-count" id="mlGenreCount">1 selected</span>
+                </div>
+                <div class="ml-popover-list" id="mlGenreList"></div>
+                <div class="ml-popover-footer">
+                  <button type="button" class="btn btn-xs btn-ghost" id="mlGenreClearBtn">Clear</button>
+                  <button type="button" class="btn btn-xs btn-primary" id="mlGenreDoneBtn">Done</button>
+                </div>
+              </div>
+            </div>
+            game set in
+            <span class="ml-inline ml-wide">
+              <input type="text" id="setting" class="ml-input" placeholder="a flooded clockwork city above the clouds" />
+            </span>
+            where you play as
+            <span class="ml-inline ml-wide">
+              <input type="text" id="protagonist" class="ml-input" placeholder="a retired delivery robot with a talking compass" />
+            </span>
+            who must
+            <span class="ml-inline ml-wide">
+              <input type="text" id="coreGoal" class="ml-input" placeholder="reignite five dormant sky-beacons" />
+            </span>
+            while overcoming
+            <span class="ml-inline ml-wide">
+              <input type="text" id="mainObstacle" class="ml-input" placeholder="shifting storm anomalies and territorial drones" />
+            </span>,
+            with the unique twist that
+            <span class="ml-inline ml-full">
+              <input type="text" id="uniqueHook" class="ml-input" placeholder="every item you carry physically changes your movement and gravity" />
+            </span>.
+          </div>
+
+          <div class="custom-genre-row">
+            <label for="customGenre" class="field-label-inline">Custom sub-genre or mashup (optional):</label>
+            <input type="text" id="customGenre" class="input-sm" placeholder="e.g., Cozy Metroidvania meets Rhythm Cooking" />
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 2: Dimension & Camera Perspective -->
+      <section class="card section-card" id="sec-dimension">
+        <div class="section-header">
+          <div>
+            <span class="step-tag">Step 2 · Format</span>
+            <h2>Dimension &amp; Camera Perspective</h2>
+            <p class="section-desc">Is your game 2D, 2.5D, 3D, or Text-Based? Choose how the player views the world.</p>
+          </div>
+        </div>
+
+        <div class="choice-grid cols-3" id="dimensionGrid" role="radiogroup" aria-label="Game Dimension"></div>
+
+        <div class="subsection">
+          <label class="field-label">Camera / Perspective</label>
+          <div class="chip-group" id="perspectiveChips"></div>
+          <input type="text" id="customPerspective" class="input-sm mt-8" placeholder="Or describe a custom camera angle (e.g., dynamic split-screen, rotating diorama)..." />
+        </div>
+      </section>
+
+      <!-- SECTION 3: Graphics Type (Visual Gallery) -->
+      <section class="card section-card" id="sec-graphics">
+        <div class="section-header">
+          <div>
+            <span class="step-tag">Step 3 · Visual Direction</span>
+            <h2>Graphics Style Gallery</h2>
+            <p class="section-desc">Pick the visual style that best matches your vision — click any preview thumbnail to select, or click 🔍 to inspect up close.</p>
+          </div>
+          <div class="filter-pills" id="graphicsFilterBar" role="tablist" aria-label="Filter graphics styles">
+            <button type="button" class="filter-pill active" data-filter="all">All</button>
+            <button type="button" class="filter-pill" data-filter="2D">2D</button>
+            <button type="button" class="filter-pill" data-filter="2.5D">2.5D</button>
+            <button type="button" class="filter-pill" data-filter="3D">3D</button>
+            <button type="button" class="filter-pill" data-filter="Text-Based">Text</button>
+          </div>
+        </div>
+
+        <div class="graphics-grid" id="graphicsGrid"></div>
+
+        <!-- Graphics Tech Word Cloud -->
+        <div class="subsection">
+          <div class="table-header-row">
+            <label class="field-label">Graphics Technology &amp; Rendering Word Cloud <em>(click to toggle)</em></label>
+            <div class="table-actions">
+              <span class="tech-cloud-count" id="graphicsTechCount">0 selected</span>
+              <button type="button" class="btn btn-xs btn-ghost" id="clearGraphicsTechBtn">Clear</button>
+            </div>
+          </div>
+          <div class="tech-cloud" id="graphicsTechCloud" role="group" aria-label="Graphics technologies word cloud"></div>
+        </div>
+
+        <div class="subsection grid-2">
+          <div>
+            <label for="graphicsCustom" class="field-label">Custom / Other Graphics Style</label>
+            <input type="text" id="graphicsCustom" class="input" placeholder="e.g., Playdate 1-bit dithered, PS2 CRT, watercolor ink..." />
+          </div>
+          <div>
+            <label for="graphicsNotes" class="field-label">Blend / Shader / Rendering Notes</label>
+            <input type="text" id="graphicsNotes" class="input" placeholder="e.g., Pixel art sprites with dynamic lighting &amp; subtle CRT bloom" />
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 4: Style, Mood & Color Palette -->
+      <section class="card section-card" id="sec-style">
+        <div class="section-header">
+          <div>
+            <span class="step-tag">Step 4 · Aesthetic &amp; Color</span>
+            <h2>Visual Style, Mood &amp; Color Palette</h2>
+            <p class="section-desc">Define the atmosphere and choose or customize a 5-color palette that guides shaders, environments, and UI.</p>
+          </div>
+          <button type="button" class="btn btn-sm btn-secondary" id="randomizePaletteBtn">
+            <span class="btn-spinner" hidden></span>
+            🎨 Randomize Palette
+          </button>
+        </div>
+
+        <div class="subsection">
+          <label class="field-label">Atmosphere / Aesthetic Tags (pick 1–4)</label>
+          <div class="chip-group" id="moodChips"></div>
+          <input type="text" id="customMood" class="input-sm mt-8" placeholder="Add custom style influences (e.g., Studio Ghibli meets Blade Runner, 90s zine print)..." />
+        </div>
+
+        <div class="subsection">
+          <label class="field-label">Curated Color Palettes</label>
+          <div class="palette-presets-grid" id="palettePresetsGrid"></div>
+        </div>
+
+        <div class="subsection">
+          <label class="field-label">Custom Swatches &amp; Live Theme Preview</label>
+          <div class="swatch-editor-row" id="swatchEditorRow">
+            <div class="swatch-control">
+              <label for="colorPrimary">Primary</label>
+              <div class="color-input-wrap">
+                <input type="color" id="colorPrimary" value="#00F5D4" />
+                <input type="text" id="hexPrimary" class="hex-input" value="#00F5D4" maxlength="7" />
+              </div>
+            </div>
+            <div class="swatch-control">
+              <label for="colorSecondary">Secondary</label>
+              <div class="color-input-wrap">
+                <input type="color" id="colorSecondary" value="#FF2A85" />
+                <input type="text" id="hexSecondary" class="hex-input" value="#FF2A85" maxlength="7" />
+              </div>
+            </div>
+            <div class="swatch-control">
+              <label for="colorAccent">Accent</label>
+              <div class="color-input-wrap">
+                <input type="color" id="colorAccent" value="#FEE440" />
+                <input type="text" id="hexAccent" class="hex-input" value="#FEE440" maxlength="7" />
+              </div>
+            </div>
+            <div class="swatch-control">
+              <label for="colorBackground">Background</label>
+              <div class="color-input-wrap">
+                <input type="color" id="colorBackground" value="#0B0D17" />
+                <input type="text" id="hexBackground" class="hex-input" value="#0B0D17" maxlength="7" />
+              </div>
+            </div>
+            <div class="swatch-control">
+              <label for="colorText">UI / Text</label>
+              <div class="color-input-wrap">
+                <input type="color" id="colorText" value="#EAF4FF" />
+                <input type="text" id="hexText" class="hex-input" value="#EAF4FF" maxlength="7" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Live Mini HUD Mockup in User's Palette -->
+          <div class="palette-live-preview" id="paletteLivePreview">
+            <div class="plp-badge">HP 100%</div>
+            <div class="plp-title" id="plpGameTitle">PALETTE PREVIEW</div>
+            <div class="plp-cta">PLAY</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 5: Core Game Loop & Mechanics -->
+      <section class="card section-card" id="sec-loop">
+        <div class="section-header">
+          <div>
+            <span class="step-tag">Step 5 · Gameplay Heart</span>
+            <h2>Core Game Loop &amp; Mechanics</h2>
+            <p class="section-desc">Describe the moment-to-moment cycle players repeat. AI models build dramatically better games when the loop is crystal clear.</p>
+          </div>
+          <button type="button" class="btn btn-sm btn-secondary" id="randomizeLoopBtn">
+            <span class="btn-spinner" hidden></span>
+            ✨ AI Brainstorm Loop
+          </button>
+        </div>
+
+        <div class="loop-diagram" aria-hidden="true">
+          <span class="loop-node">1. Observe</span>
+          <span class="loop-arrow">→</span>
+          <span class="loop-node">2. Act</span>
+          <span class="loop-arrow">→</span>
+          <span class="loop-node">3. Challenge</span>
+          <span class="loop-arrow">→</span>
+          <span class="loop-node">4. Reward</span>
+          <span class="loop-arrow">→</span>
+          <span class="loop-node">5. Progress ↺</span>
+        </div>
+
+        <div class="loop-fields">
+          <div class="loop-step-card">
+            <span class="loop-num">1</span>
+            <div class="field-grow">
+              <label for="loopObserve" class="field-label">Observe / Start State — <em>First, the player...</em></label>
+              <input type="text" id="loopObserve" class="input" placeholder="Spawns into a new zone, checks the map/objective, and chooses gear..." />
+            </div>
+          </div>
+          <div class="loop-step-card">
+            <span class="loop-num">2</span>
+            <div class="field-grow">
+              <label for="loopAction" class="field-label">Core Action — <em>Moment-to-moment, they...</em></label>
+              <input type="text" id="loopAction" class="input" placeholder="Explore, dash, solve puzzles, fight enemies, or gather materials..." />
+            </div>
+          </div>
+          <div class="loop-step-card">
+            <span class="loop-num">3</span>
+            <div class="field-grow">
+              <label for="loopChallenge" class="field-label">Challenge / Tension — <em>But they must overcome...</em></label>
+              <input type="text" id="loopChallenge" class="input" placeholder="Escalating hazards, enemy patterns, ticking timers, or scarce resources..." />
+            </div>
+          </div>
+          <div class="loop-step-card">
+            <span class="loop-num">4</span>
+            <div class="field-grow">
+              <label for="loopReward" class="field-label">Reward / Feedback — <em>Success earns them...</em></label>
+              <input type="text" id="loopReward" class="input" placeholder="Loot, score combos, story clues, and satisfying audio-visual feedback..." />
+            </div>
+          </div>
+          <div class="loop-step-card">
+            <span class="loop-num">5</span>
+            <div class="field-grow">
+              <label for="loopProgression" class="field-label">Progression / Meta Loop — <em>Which unlocks...</em></label>
+              <input type="text" id="loopProgression" class="input" placeholder="Permanent upgrades, new biomes, deeper synergies, and harder bosses..." />
+            </div>
+          </div>
+        </div>
+
+        <div class="subsection grid-2">
+          <div>
+            <label for="winCondition" class="field-label">🏆 Win Condition / Goal</label>
+            <textarea id="winCondition" class="textarea" rows="2" placeholder="How does a player beat a level, run, or the whole game?"></textarea>
+          </div>
+          <div>
+            <label for="loseCondition" class="field-label">💀 Lose / Failure State</label>
+            <textarea id="loseCondition" class="textarea" rows="2" placeholder="What happens on defeat? Instant restart, checkpoint, or roguelite meta-reset?"></textarea>
+          </div>
+        </div>
+
+        <div class="subsection">
+          <label class="field-label">Key Gameplay Mechanics (select all that apply)</label>
+          <div class="chip-group" id="mechanicsChips"></div>
+          <input type="text" id="customMechanics" class="input-sm mt-8" placeholder="Add custom mechanics (e.g., grappling hook physics, potion mixing, rhythm parry)..." />
+        </div>
+      </section>
+
+      <!-- SECTION 6: Input Types & Controls -->
+      <section class="card section-card" id="sec-inputs">
+        <div class="section-header">
+          <div>
+            <span class="step-tag">Step 6 · Controls</span>
+            <h2>Input Types &amp; Control Scheme</h2>
+            <p class="section-desc">Choose every supported input method and customize the player controls table.</p>
+          </div>
+        </div>
+
+        <div class="choice-grid cols-2" id="inputTypesGrid"></div>
+
+        <div class="subsection">
+          <label for="customInputType" class="field-label">Other / Custom Input Hardware (optional)</label>
+          <input type="text" id="customInputType" class="input-sm" placeholder="e.g., Steering Wheel, MIDI Keyboard, Eye Tracker, Playdate Crank..." />
+        </div>
+
+        <div class="subsection">
+          <div class="table-header-row">
+            <label class="field-label">Control Mapping Table</label>
+            <div class="table-actions">
+              <button type="button" class="btn btn-xs btn-ghost" id="autoFillBindingsBtn">Auto-fill from inputs</button>
+              <button type="button" class="btn btn-xs btn-secondary" id="addBindingBtn">+ Add Action</button>
+            </div>
+          </div>
+          <div class="bindings-table-wrap">
+            <table class="bindings-table">
+              <thead>
+                <tr>
+                  <th>Action</th>
+                  <th>Primary Input</th>
+                  <th>Alt / Controller</th>
+                  <th aria-label="Remove"></th>
+                </tr>
+              </thead>
+              <tbody id="bindingsTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 7: Audio, Players, Engine & Scope -->
+      <section class="card section-card" id="sec-scope">
+        <div class="section-header">
+          <div>
+            <span class="step-tag">Step 7 · Audio &amp; AI Build Scope</span>
+            <h2>Audio, Tech Stack &amp; Prompt Scope</h2>
+            <p class="section-desc">Tell the AI model how big to scope the build, which engine or framework to target, and what deliverables to generate.</p>
+          </div>
+        </div>
+
+        <div class="subsection grid-2">
+          <div>
+            <label for="playerModeSelect" class="field-label">Player Mode</label>
+            <select id="playerModeSelect" class="select"></select>
+          </div>
+          <div>
+            <label for="engineSelect" class="field-label">Target Engine / Tech Stack</label>
+            <select id="engineSelect" class="select"></select>
+          </div>
+        </div>
+
+        <div class="subsection">
+          <label class="field-label">Audio &amp; Music Direction</label>
+          <div class="chip-group" id="audioChips"></div>
+          <input type="text" id="audioNotes" class="input-sm mt-8" placeholder="Audio details (e.g., procedural Web Audio synth SFX, dynamic layers on combat)..." />
+        </div>
+
+        <div class="subsection">
+          <label class="field-label">Target Scope for AI Model</label>
+          <div class="choice-grid cols-3" id="scopeGrid"></div>
+        </div>
+
+        <div class="subsection">
+          <label class="field-label">Ask the AI to Include These Deliverables</label>
+          <div class="checkbox-grid" id="deliverablesGrid"></div>
+        </div>
+
+        <div class="subsection">
+          <label for="extraNotes" class="field-label">Additional Notes, Story Lore, or Constraints</label>
+          <textarea id="extraNotes" class="textarea" rows="3" placeholder="Any accessibility needs, narrative beats, performance targets, or rules the AI must follow..."></textarea>
+        </div>
+      </section>
+
+      <!-- SECTION 8: Image References & Mood Board -->
+      <section class="card section-card" id="sec-references">
+        <div class="section-header">
+          <div>
+            <span class="step-tag">Step 8 · Mood Board</span>
+            <h2>Image References</h2>
+            <p class="section-desc">Drop inspiration screenshots, concept sketches, or paste image URLs. Each reference is cataloged cleanly in your final Markdown prompt.</p>
+          </div>
+        </div>
+
+        <div class="ref-upload-area" id="refDropzone" tabindex="0" role="button" aria-label="Upload reference images">
+          <input type="file" id="refFileInput" accept="image/*" multiple hidden />
+          <div class="dropzone-inner">
+            <span class="dropzone-icon">🖼️</span>
+            <strong>Drop reference images here</strong> or <span class="link-like">browse files</span>
+            <p class="dropzone-hint">PNG, JPG, WebP, GIF · Kept locally in your browser</p>
+          </div>
+        </div>
+
+        <div class="ref-url-bar">
+          <input type="url" id="refUrlInput" class="input" placeholder="Or paste an image URL (https://example.com/inspiration.png)..." />
+          <select id="refUrlCategory" class="select select-compact" aria-label="Reference category">
+            <option value="Art Style">Art Style</option>
+            <option value="Environment">Environment</option>
+            <option value="Character">Character</option>
+            <option value="UI / HUD">UI / HUD</option>
+            <option value="Lighting / Palette">Lighting / Palette</option>
+            <option value="Gameplay">Gameplay</option>
+          </select>
+          <button type="button" class="btn btn-secondary" id="addRefUrlBtn">+ Add URL</button>
+        </div>
+
+        <div class="references-grid" id="referencesGrid"></div>
+        <p class="empty-hint" id="referencesEmptyHint">No reference images added yet. Adding 1–3 visual references with short notes helps multimodal AI models nail your art direction.</p>
+      </section>
+    </main>
+
+    <!-- RIGHT: Live Sticky Markdown Design Document & AI Prompt Output -->
+    <aside class="preview-column" id="previewColumn" aria-label="Generated Markdown Design Document">
+      <div class="preview-shell">
+        <div class="preview-header">
+          <div>
+            <h2>Generated GDD Prompt</h2>
+            <div class="preview-meta">
+              <span id="wordCountBadge">0 words</span>
+              <span>·</span>
+              <span id="tokenCountBadge">~0 tokens</span>
+            </div>
+          </div>
+          <div class="preview-tabs" role="tablist">
+            <button type="button" class="tab-btn active" id="tabRawBtn" role="tab" aria-selected="true">Markdown</button>
+            <button type="button" class="tab-btn" id="tabRenderedBtn" role="tab" aria-selected="false">Preview</button>
+          </div>
+        </div>
+
+        <div class="preview-options-bar">
+          <label class="toggle-label">
+            <input type="checkbox" id="wrapAsPromptToggle" checked />
+            <span>Wrap as Ready-to-Paste AI Model Prompt</span>
+          </label>
+        </div>
+
+        <div class="preview-body">
+          <textarea id="markdownOutput" class="markdown-raw" readonly spellcheck="false" aria-label="Generated Markdown Document"></textarea>
+          <div id="markdownRendered" class="markdown-rendered" hidden></div>
+        </div>
+
+        <div class="preview-footer">
+          <button type="button" class="btn btn-primary btn-grow" id="copyMarkdownBtn">📋 Copy Markdown Prompt</button>
+          <button type="button" class="btn btn-secondary" id="downloadMdBtn" title="Download as .md file">⬇️ .md</button>
+          <button type="button" class="btn btn-ghost" id="exportJsonBtn" title="Save editable project as .json">💾 .json</button>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- AI Provider Settings Modal -->
+  <div class="modal-backdrop" id="aiModalBackdrop" hidden>
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="aiModalTitle">
+      <div class="modal-header">
+        <h3 id="aiModalTitle">🤖 AI Helper Configuration</h3>
+        <button type="button" class="icon-btn" id="closeAiModalBtn" aria-label="Close modal">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-intro">
+          Connect <strong>Google Gemini</strong>, <strong>OpenAI</strong>, or <strong>Anthropic Claude</strong> to power the <em>Randomize</em> and <em>AI Brainstorm</em> buttons — or stay in <strong>Offline Mode</strong> for instant built-in fill-in-the-blank randomization.
+        </p>
+
+        <div class="provider-cards" id="providerCards">
+          <button type="button" class="provider-card" data-provider="offline">
+            <span class="provider-icon">🎲</span>
+            <strong>Built-in Offline</strong>
+            <span>No key required</span>
+          </button>
+          <button type="button" class="provider-card" data-provider="google">
+            <span class="provider-icon">✦</span>
+            <strong>Google Gemini</strong>
+            <span>Gemini 2.5 Flash / Pro</span>
+          </button>
+          <button type="button" class="provider-card" data-provider="openai">
+            <span class="provider-icon">◎</span>
+            <strong>OpenAI</strong>
+            <span>GPT-4o / 4.1 Mini</span>
+          </button>
+          <button type="button" class="provider-card" data-provider="claude">
+            <span class="provider-icon">◈</span>
+            <strong>Anthropic Claude</strong>
+            <span>Claude Sonnet / Haiku</span>
+          </button>
+        </div>
+
+        <div id="providerKeySection" class="provider-key-section">
+          <div class="field-group">
+            <label for="aiModelSelect" class="field-label">Model</label>
+            <select id="aiModelSelect" class="select"></select>
+          </div>
+          <div class="field-group">
+            <div class="label-row">
+              <label for="aiApiKeyInput" class="field-label">API Key</label>
+              <a id="aiKeyHelpLink" href="#" target="_blank" rel="noopener noreferrer" class="small-link">Get an API key ↗</a>
+            </div>
+            <div class="key-input-row">
+              <input type="password" id="aiApiKeyInput" class="input" placeholder="Paste API key..." autocomplete="off" />
+              <button type="button" class="btn btn-sm btn-ghost" id="toggleKeyVisibilityBtn">Show</button>
+            </div>
+            <p class="privacy-note">🔒 Stored only in your browser's <code>localStorage</code> and sent directly to your chosen provider's official API endpoint.</p>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ghost" id="clearApiKeysBtn">Clear Saved Keys</button>
+        <button type="button" class="btn btn-primary" id="saveAiSettingsBtn">Save &amp; Apply</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Graphics Lightbox Modal -->
+  <div class="modal-backdrop" id="lightboxBackdrop" hidden>
+    <div class="lightbox-dialog" role="dialog" aria-modal="true" aria-labelledby="lightboxTitle">
+      <div class="lightbox-header">
+        <div>
+          <h3 id="lightboxTitle">Graphics Style</h3>
+          <p id="lightboxDesc" class="lightbox-desc"></p>
+        </div>
+        <button type="button" class="icon-btn" id="closeLightboxBtn" aria-label="Close preview">✕</button>
+      </div>
+      <img id="lightboxImg" src="" alt="" />
+      <div class="lightbox-footer">
+        <p id="lightboxDirective" class="lightbox-directive"></p>
+        <button type="button" class="btn btn-primary" id="lightboxSelectBtn">Use This Style</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
